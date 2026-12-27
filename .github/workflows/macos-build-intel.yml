@@ -1,0 +1,40 @@
+# 虚生桌宠 macOS x86_64 安装包构建（Intel Mac / Apple Silicon Rosetta 可运行）
+# 虚生桌宠 · 独有归属标记：2xY · 王＆李 · yanwu_5751@qq.com · XSPET-OWNER-20261227-1FCDE3658F645F50B85CE39E93B76B39
+name: Build macOS DMG (Intel x86_64)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos-x86_64:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (x86_64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          architecture: x64
+
+      - name: Fetch large model files from release assets
+        run: python macos/fetch_macos_models.py
+
+      - name: Build macOS x86_64 DMG
+        env:
+          PET_LLAMA_VERSION: b13171
+        run: bash macos/build_macos.sh
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: XSPet-macOS-x86_64
+          path: |
+            dist_macos/*.dmg
+            dist_macos/*.sha256
+          if-no-files-found: error
