@@ -21,12 +21,6 @@ DEFAULT_BASE = "https://github.com/2xY5751/desktop-pet-macos/releases/download/m
 
 ASSETS = (
     (
-        "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-        "models/qwen2.5-0.5b-instruct-q4_k_m.gguf",
-        491400032,
-        "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
-    ),
-    (
         "asr-model.int8.onnx",
         "models/asr/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/model.int8.onnx",
         239233841,
@@ -44,6 +38,16 @@ ASSETS = (
         54157409,
         "bcb3b970e384161c4d634f0bb9e999ff1c471b34c9bc0b1049a5014065ed3cc0",
     ),
+)
+
+QWEN_REL = "models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+QWEN_SIZE = 491400032
+QWEN_SHA = "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+QWEN_PARTS = (
+    ("qwen2.5-0.5b-instruct-q4_k_m.gguf.part01", 122850008, "e4fd94fc27d0c77a04a1936bf6c6df17df0d5e075d2b69936b1f896f370c9d8f"),
+    ("qwen2.5-0.5b-instruct-q4_k_m.gguf.part02", 122850008, "ceb681135119ff2209aaff9f9237260ba0e192b78538bb15d6c15b4c034cfd38"),
+    ("qwen2.5-0.5b-instruct-q4_k_m.gguf.part03", 122850008, "507ca094aab8e646edd658a3820f67c4616cc6f23ddfdcf424c9090458679e0e"),
+    ("qwen2.5-0.5b-instruct-q4_k_m.gguf.part04", 122850008, "5e5672c2efc9ba992f3088d052e66d0714b79044a70ac7349ebedab485948de3"),
 )
 
 
@@ -113,6 +117,28 @@ def main():
     base_url = os.environ.get("PET_MACOS_MODEL_BASE_URL", DEFAULT_BASE)
     for name, rel, size, sha in ASSETS:
         download(name, ROOT / rel, size, sha, base_url)
+    qwen = ROOT / QWEN_REL
+    if not _valid(qwen, QWEN_SIZE, QWEN_SHA):
+        parts = []
+        for name, size, sha in QWEN_PARTS:
+            part_path = qwen.with_name(name)
+            download(name, part_path, size, sha, base_url)
+            parts.append(part_path)
+        assembled = qwen.with_name(qwen.name + ".assembled")
+        with open(assembled, "wb") as out:
+            for part_path in parts:
+                with open(part_path, "rb") as src:
+                    for block in iter(lambda: src.read(1024 * 1024), b""):
+                        out.write(block)
+        if not _valid(assembled, QWEN_SIZE, QWEN_SHA):
+            assembled.unlink(missing_ok=True)
+            raise SystemExit("0.5B 模型分片合并后校验失败")
+        os.replace(assembled, qwen)
+        for part_path in parts:
+            part_path.unlink(missing_ok=True)
+        print("[ok] 0.5B 模型由四个分片合并并校验通过", flush=True)
+    else:
+        print("[skip] 0.5B 模型完整存在且校验通过", flush=True)
     print("macOS 大模型文件已就绪", flush=True)
 
 
