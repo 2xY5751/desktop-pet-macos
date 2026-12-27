@@ -1,7 +1,7 @@
 #!/bin/bash
 # 虚生桌宠 · 独有归属标记：2xY · 王＆李 · yanwu_5751@qq.com · XSPET-OWNER-20261227-1FCDE3658F645F50B85CE39E93B76B39
-# macOS（Apple Silicon / macOS 14+）一键构建 .app 与 .dmg。
-# 必须在 macOS 终端或 GitHub Actions 的 macos-15 runner 上运行；Windows 不能交叉编译。
+# macOS（Apple Silicon / Intel，macOS 14+）一键构建 .app 与 .dmg。
+# 必须在 macOS 终端或 GitHub Actions 的 macOS runner 上运行；Windows 不能交叉编译。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,11 +18,20 @@ OUT="$ROOT/dist_macos"
 VENV="$ROOT/.venv_macos"
 STAGE="$BUILD/bundle_data"
 APP="$BUILD/pyinstaller_dist/虚生桌宠.app"
-LLAMA_VERSION="${PET_LLAMA_VERSION:-b13729}"
+if [ "$ARCH" = "arm64" ]; then
+  LLAMA_VERSION="${PET_LLAMA_VERSION:-b13729}"
+  LLAMA_ASSET="macos-arm64"
+elif [ "$ARCH" = "x86_64" ]; then
+  LLAMA_VERSION="${PET_LLAMA_VERSION:-b13171}"
+  LLAMA_ASSET="macos-x64"
+else
+  echo "[错误] 不支持的 macOS 架构：$ARCH"
+  exit 1
+fi
 PYINSTALLER_VERSION="6.22.3"
 mkdir -p "$BUILD" "$OUT"
 
-echo "[1/7] 检查 Python 与构建依赖（需 Python 3.11，arm64）..."
+echo "[1/7] 检查 Python 与构建依赖（需 Python 3.11，$ARCH）..."
 if [ -n "${PYTHON_BIN:-}" ]; then
   PY="$PYTHON_BIN"
 else
@@ -35,12 +44,13 @@ if [ -z "$PY" ]; then
   echo "[错误] 未找到 Python 3.11。请先安装 Python 3.11（https://www.python.org/downloads/macos/）。"
   exit 1
 fi
-"$PY" - <<'PY'
+"$PY" - "$ARCH" <<'PY'
 import platform, sys
 if sys.version_info[:2] != (3, 11):
     raise SystemExit("需要 Python 3.11，当前 %s" % sys.version.split()[0])
-if platform.machine() != "arm64":
-    raise SystemExit("请在 Apple Silicon 上用 arm64 Python 构建（当前架构 %s）" % platform.machine())
+expected = sys.argv[1]
+if platform.machine() != expected:
+    raise SystemExit("Python 架构 %s 与系统架构 %s 不一致" % (platform.machine(), expected))
 PY
 if [ ! -x "$VENV/bin/python" ]; then
   "$PY" -m venv "$VENV"
@@ -53,11 +63,11 @@ python -m pip install -r requirements.txt "numpy>=2.0" "pyinstaller==$PYINSTALLE
 echo "[2/7] 准备 macOS 版 llama-server（Metal + CPU）..."
 if [ -n "${PET_LLAMA_DIR:-}" ]; then
   LLAMA_SRC="$PET_LLAMA_DIR"
-elif [ "$ARCH" = "arm64" ]; then
-  LLAMA_SRC="$BUILD/llama_$LLAMA_VERSION"
+elif [ "$ARCH" = "arm64" ] || [ "$ARCH" = "x86_64" ]; then
+  LLAMA_SRC="$BUILD/llama_${ARCH}_$LLAMA_VERSION"
   if [ ! -x "$LLAMA_SRC/llama-server" ]; then
-    LLAMA_ARCHIVE="$BUILD/llama-b$LLAMA_VERSION-macos-arm64.tar.gz"
-    URL="https://github.com/ggml-org/llama.cpp/releases/download/b$LLAMA_VERSION/llama-b$LLAMA_VERSION-bin-macos-arm64.tar.gz"
+    LLAMA_ARCHIVE="$BUILD/llama-b$LLAMA_VERSION-$LLAMA_ASSET.tar.gz"
+    URL="https://github.com/ggml-org/llama.cpp/releases/download/b$LLAMA_VERSION/llama-b$LLAMA_VERSION-bin-$LLAMA_ASSET.tar.gz"
     echo "    下载 $URL"
     curl -fL --retry 3 --retry-delay 3 "$URL" -o "$LLAMA_ARCHIVE"
     rm -rf "$BUILD/llama_extract"
@@ -97,7 +107,8 @@ mkdir -p "$MODEL_STAGE"
 materialize_model() {
   local rel="$1"
   local src="$ROOT/$rel"
-  local out="$MODEL_STAGE/$(basename "$rel")"
+  local out
+  out="$MODEL_STAGE/$(basename "$rel")"
   if [ -f "$src" ]; then
     printf '%s\n' "$src"
     return 0
