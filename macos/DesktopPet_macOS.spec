@@ -28,7 +28,7 @@ assert _ICON.is_file(), f"缺少 macOS 图标 {_ICON}"
 _SHERPA_BINARIES = collect_dynamic_libs("sherpa_onnx")
 
 a = Analysis(
-    ["run.py"],
+    [str(_SPEC_DIR / "run.py")],
     pathex=[str(_SPEC_DIR)],
     binaries=_SHERPA_BINARIES,
     datas=[
