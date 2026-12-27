@@ -31,7 +31,7 @@ fi
 PYINSTALLER_VERSION="6.22.3"
 mkdir -p "$BUILD" "$OUT"
 
-echo "[1/7] 检查 Python 与构建依赖（需 Python 3.11，$ARCH）..."
+echo "[1/7] 检查 Python 与构建依赖（需 Python 3.11，${ARCH}）..."
 if [ -n "${PYTHON_BIN:-}" ]; then
   PY="$PYTHON_BIN"
 else
