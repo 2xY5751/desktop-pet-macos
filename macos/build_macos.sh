@@ -19,15 +19,16 @@ VENV="$ROOT/.venv_macos"
 STAGE="$BUILD/bundle_data"
 APP="$BUILD/pyinstaller_dist/虚生桌宠.app"
 if [ "$ARCH" = "arm64" ]; then
-  LLAMA_VERSION="${PET_LLAMA_VERSION:-b13729}"
+  LLAMA_VERSION="${PET_LLAMA_VERSION:-13729}"
   LLAMA_ASSET="macos-arm64"
 elif [ "$ARCH" = "x86_64" ]; then
-  LLAMA_VERSION="${PET_LLAMA_VERSION:-b13171}"
+  LLAMA_VERSION="${PET_LLAMA_VERSION:-13171}"
   LLAMA_ASSET="macos-x64"
 else
   echo "[错误] 不支持的 macOS 架构：$ARCH"
   exit 1
 fi
+LLAMA_VERSION="${LLAMA_VERSION#b}"
 PYINSTALLER_VERSION="6.22.3"
 mkdir -p "$BUILD" "$OUT"
 
