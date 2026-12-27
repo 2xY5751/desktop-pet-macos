@@ -1,0 +1,47 @@
+# 把已验证的 macOS DMG 产物挂到公开 Release，提供无需登录的直接下载。
+# 虚生桌宠 · 独有归属标记：2xY · 王＆李 · yanwu_5751@qq.com · XSPET-OWNER-20261227-1FCDE3658F645F50B85CE39E93B76B39
+name: Publish macOS DMG Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "包含 XSPet-macOS-x86_64 产物的构建运行 ID"
+        required: true
+        default: "52115948161"
+      tag:
+        description: "Release 标签"
+        required: true
+        default: "macos-v1.1"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: XSPet-macOS-x86_64
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: artifacts
+
+      - name: Publish public release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          ls -lh artifacts
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "虚生桌宠 v1.1 macOS 安装包（x86_64）" \
+              --notes "macOS 安装包：适用于 Intel Mac；Apple Silicon 可通过 Rosetta 2 运行。ad-hoc 签名，首次打开请右键 → 打开。这是直接下载文件，不是构建工具包。"
+          fi
+          gh release upload "$TAG" artifacts/* --clobber
