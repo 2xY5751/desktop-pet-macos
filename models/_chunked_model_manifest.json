@@ -1,0 +1,43 @@
+[
+  {
+    "path": "models/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "size": 491400032,
+    "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+    "parts": [
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partaa",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partab",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partac",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partad",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partae",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partaf",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partag",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partah",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partai",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partaj",
+      "qwen2.5-0.5b-instruct-q4_k_m.gguf.partak"
+    ]
+  },
+  {
+    "path": "models/asr/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/model.int8.onnx",
+    "size": 239233841,
+    "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+    "parts": [
+      "model.int8.onnx.partaa",
+      "model.int8.onnx.partab",
+      "model.int8.onnx.partac",
+      "model.int8.onnx.partad",
+      "model.int8.onnx.partae",
+      "model.int8.onnx.partaf"
+    ]
+  },
+  {
+    "path": "models/tts/sherpa-onnx-zipvoice-distill-int8-zh-en-emilia/decoder.int8.onnx",
+    "size": 124657100,
+    "sha256": "3cc2e08a96610d7ea1b227398e97cdbbe0414499741d3aec0b8113db2a2ab251",
+    "parts": [
+      "decoder.int8.onnx.partaa",
+      "decoder.int8.onnx.partab",
+      "decoder.int8.onnx.partac"
+    ]
+  }
+]

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.command text eol=lf
+*.png binary
+*.wav binary
+*.onnx binary
+*.gguf binary
+*.part* binary
+*.pyc binary

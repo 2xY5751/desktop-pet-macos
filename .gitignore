@@ -1,0 +1,6 @@
+.venv_macos/
+build_macos/
+dist_macos/
+__pycache__/
+*.pyc
+.DS_Store

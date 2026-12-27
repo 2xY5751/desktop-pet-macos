@@ -1,0 +1,42 @@
+# 虚生桌宠 macOS 安装包云构建工作流
+# 虚生桌宠 · 独有归属标记：2xY · 王＆李 · yanwu_5751@qq.com · XSPET-OWNER-20261227-1FCDE3658F645F50B85CE39E93B76B39
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "macos-*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos-arm64:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # 模型文件超过 GitHub 普通文件 100MB 上限，需用 Git LFS 跟踪后再让云端 runner 拉取。
+          lfs: true
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build macOS DMG
+        env:
+          PET_LLAMA_VERSION: b13729
+        run: bash macos/build_macos.sh
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: XSPet-macOS-arm64
+          path: |
+            dist_macos/*.dmg
+            dist_macos/*.sha256
+          if-no-files-found: error
